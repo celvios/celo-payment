@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package payment;
+
+service PaymentService {
+  rpc GetPaymentEvent(GetPaymentEventRequest)     returns (PaymentEventResponse);
+  rpc ListPaymentEvents(ListPaymentEventsRequest) returns (ListPaymentEventsResponse);
+  rpc RetryWebhook(RetryWebhookRequest)           returns (RetryWebhookResponse);
+  rpc GetInvoicePayments(GetInvoicePaymentsRequest) returns (ListPaymentEventsResponse);
+}
+
+enum PaymentProvider {
+  PAYSTACK    = 0;
+  FLUTTERWAVE = 1;
+  MONO        = 2;
+}
+
+enum EventStatus {
+  RECEIVED   = 0;
+  PROCESSING = 1;
+  PROCESSED  = 2;
+  FAILED     = 3;
+  RETRYING   = 4;
+}
+
+message GetPaymentEventRequest {
+  string id = 1;
+}
+
+message ListPaymentEventsRequest {
+  string business_id = 1;
+  string status      = 2;
+  int32  limit       = 3;
+  int32  offset      = 4;
+}
+
+message GetInvoicePaymentsRequest {
+  string invoice_id  = 1;
+  string business_id = 2;
+}
+
+message RetryWebhookRequest {
+  string id          = 1;
+  string business_id = 2;
+}
+
+message RetryWebhookResponse {
+  bool   success = 1;
+  string message = 2;
+}
+
+message PaymentEventResponse {
+  string          id           = 1;
+  string          invoice_id   = 2;
+  string          business_id  = 3;
+  PaymentProvider provider     = 4;
+  string          event_type   = 5;
+  string          reference    = 6;
+  double          amount       = 7;
+  string          currency     = 8;
+  EventStatus     status       = 9;
+  int32           retry_count  = 10;
+  string          failure_reason = 11;
+  string          created_at   = 12;
+}
+
+message ListPaymentEventsResponse {
+  repeated PaymentEventResponse events = 1;
+  int32 total                          = 2;
+}

@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: celo-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - celo-network
+
+  payment:
+    build: .
+    container_name: celo-payment
+    ports:
+      - "50054:50054"  # gRPC
+      - "3001:3001"    # webhook receiver
+    environment:
+      NODE_ENV: production
+      GRPC_PORT: 50054
+      HTTP_PORT: 3001
+      DB_HOST: celo-platform-postgres
+      DB_PORT: 5432
+      DB_NAME: celo_platform
+      DB_USER: postgres
+      DB_PASSWORD: password
+      REDIS_HOST: celo-redis
+      REDIS_PORT: 6379
+      PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY}
+      PAYSTACK_WEBHOOK_SECRET: ${PAYSTACK_WEBHOOK_SECRET}
+      FLUTTERWAVE_SECRET_KEY: ${FLUTTERWAVE_SECRET_KEY}
+      FLUTTERWAVE_WEBHOOK_SECRET: ${FLUTTERWAVE_WEBHOOK_SECRET}
+      MONO_SECRET_KEY: ${MONO_SECRET_KEY}
+      MONO_WEBHOOK_SECRET: ${MONO_WEBHOOK_SECRET}
+      INVOICE_SERVICE_ADDR: celo-invoice:50052
+      SETTLEMENT_SERVICE_ADDR: celo-settlement:50053
+    depends_on:
+      - redis
+    networks:
+      - celo-network
+
+networks:
+  celo-network:
+    external: true
